@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@rules_devicetree//devicetree:dtb.bzl", "dtb")
+load("@rules_devicetree//devicetree:dtb_composite.bzl", "dtb_composite")
+load("@rules_devicetree//devicetree:dtbo.bzl", "dtbo")
+load("@rules_devicetree//devicetree:devicetree_library.bzl", "devicetree_library")
+load("//build/kernel/kleaf:kernel.bzl", "dtbo_image")
+
+package(default_visibility = ["//vendor/nvidia:__subpackages__"])
+
+devicetree_library(
+    name = "all_t18x_dtsi",
+    hdrs = glob([
+        "*.dtsi",
+    ]),
+    includes = ["."],
+)
+
+dtb(
+    name = "tegra186-p3636-0001-p3509-0000-a01-android.dtb",
+    srcs = ["//vendor/nvidia/kernel:arch/arm64/boot/dts/nvidia/tegra186-p3509-0000+p3636-0001.dts"],
+    generate_symbols = True,
+    deps = ["//vendor/nvidia/kernel:all_nvidia_dts"],
+)
+
+dtb(
+    name = "tegra186-quill-p3310-1000-c03-00-base.dtb",
+    srcs = ["//vendor/nvidia/kernel:arch/arm64/boot/dts/nvidia/tegra186-p2771-0000.dts"],
+    generate_symbols = True,
+    deps = ["//vendor/nvidia/kernel:all_nvidia_dts"],
+)
+
+filegroup(
+    name = "dtbs",
+    srcs = [
+        "tegra186-p3636-0001-p3509-0000-a01-android.dtb",
+        "tegra186-quill-p3310-1000-c03-00-base.dtb",
+    ],
+)
+
+dtbo(
+    name = "tegra186-p3636-0001-p3509-0000-a01-android-overlay.dtbo",
+    srcs = ["tegra186-p3636-0001-p3509-0000-a01-android-overlay.dtso"],
+    deps = [
+        ":all_t18x_dtsi",
+        "//vendor/nvidia/kernel:dtc_includes_aarch64",
+    ],
+)
+
+dtbo(
+    name = "tegra186-quill-p3310-1000-c03-00-base-overlay.dtbo",
+    srcs = ["tegra186-quill-p3310-1000-c03-00-base-overlay.dtso"],
+    deps = [
+        ":all_t18x_dtsi",
+        "//vendor/nvidia/kernel:dtc_includes_aarch64",
+    ],
+)
+
+filegroup(
+    name = "dtbos",
+    srcs = [
+        "tegra186-p3636-0001-p3509-0000-a01-android-overlay.dtbo",
+        "tegra186-quill-p3310-1000-c03-00-base-overlay.dtbo",
+    ],
+)
+
+dtbo_image(
+    name = "dtbo_image",
+    srcs = [":dtbos"],
+    out = "dtbo_t18x.img",
+    config_file = "dtboimg.cfg",
+)
+
+dtb_composite(
+    name = "tegra186-p3636-0001-p3509-0000-a01-android-composite.dtb",
+    base = "tegra186-p3636-0001-p3509-0000-a01-android.dtb",
+    overlays = ["tegra186-p3636-0001-p3509-0000-a01-android-overlay.dtbo"],
+)
+
+dtb_composite(
+    name = "tegra186-quill-p3310-1000-c03-00-base-composite.dtb",
+    base = "tegra186-quill-p3310-1000-c03-00-base.dtb",
+    overlays = ["tegra186-quill-p3310-1000-c03-00-base-overlay.dtbo"],
+)
+
+filegroup(
+    name = "dtbo_verifications",
+    srcs = [
+        "tegra186-p3636-0001-p3509-0000-a01-android-composite.dtb",
+        "tegra186-quill-p3310-1000-c03-00-base-composite.dtb",
+    ],
+)

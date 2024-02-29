@@ -1,0 +1,11 @@
+/dts-v1/;
+/plugin/;
+
+#include "tegra186-lineage.dtsi"
+
+/ {
+        overlay-name = "Jetson TX2 NX Android Overlay";
+        board_id = <3636>;
+        board_sku = <1>;
+        board_fab = <0x300>;
+};
