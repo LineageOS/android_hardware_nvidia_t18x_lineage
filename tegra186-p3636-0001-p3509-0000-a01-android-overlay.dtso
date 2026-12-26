@@ -18,7 +18,7 @@
 			boot_devices = "3460000.mmc";
 			vbmeta {
 				compatible = "android,vbmeta";
-				parts = "vbmeta,boot,kernel-dtb,kernel-dtbo,system,system_dlkm,vendor,recovery";
+				parts = "vbmeta,boot,kernel-dtb,dtbo,system,system_dlkm,vendor,recovery";
 			};
 		};
 	};
